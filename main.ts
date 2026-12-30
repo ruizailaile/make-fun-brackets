@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const name = readdirSync('/input')[0];
-const text = readFileSync('/input/' + name, 'utf8');
+const inDir = process.env.MAKEFUN_INPUT_DIR || '/input';
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
+const name = readdirSync(inDir)[0];
+const text = readFileSync(inDir + '/' + name, 'utf8');
 
 const closeFor: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
 const closers = new Set([')', ']', '}']);
@@ -26,6 +28,6 @@ if (text !== '') {
 
 const answer = lines.map((line) => String(balanced(line))).join('\n');
 writeFileSync(
-  '/output/' + name.replace(/\.in$/, '.out'),
+  outDir + '/' + name.replace(/\.in$/, '.out'),
   answer === '' ? '' : answer + '\n',
 );
