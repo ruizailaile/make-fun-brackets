@@ -1,31 +1,18 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-
-const inDir = process.env.MAKEFUN_INPUT_DIR || '/input';
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
-const name = readdirSync(inDir)[0];
-const text = readFileSync(inDir + '/' + name, 'utf8');
-
-const closeFor: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
-const closers = new Set([')', ']', '}']);
-
-function balanced(line: string): boolean {
-  const stack: string[] = [];
-  for (const ch of line) {
-    if (ch in closeFor) {
-      stack.push(closeFor[ch]);
-    } else if (closers.has(ch)) {
-      if (stack.pop() !== ch) return false;
-    }
-  }
-  return stack.length === 0;
-}
-
-// Drop one trailing newline so a final empty segment is not a line,
-// while keeping any genuinely blank lines before it.
-const lines = text === '' ? [] : text.replace(/\n$/, '').split('\n');
-
-const answer = lines.map((line) => String(balanced(line))).join('\n');
-writeFileSync(
-  outDir + '/' + name.replace(/\.in$/, '.out'),
-  answer === '' ? '' : answer + '\n',
-);
+import * as fs from 'node:fs';
+const srcDir = process.env.MAKEFUN_INPUT_DIR ?? '/input';
+const dstDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const [entryName] = fs.readdirSync(srcDir);
+const rawText = fs.readFileSync(`${srcDir}/${entryName}`, 'utf8');
+const openerToCloser = new Map([['(', ')'], ['[', ']'], ['{', '}']]);
+const closerSet = new Set(openerToCloser.values());
+const checkLine = (line: string): boolean => {
+  const pending: string[] = [];
+  for (const symbol of line) {
+    const expected = openerToCloser.get(symbol);
+    if (expected !== undefined) pending.push(expected);
+    else if (closerSet.has(symbol) && pending.pop() !== symbol) return false;
+  } return pending.length === 0;
+};
+const bodyLines = rawText.length === 0 ? [] : rawText.replace(/\n$/, '').split('\n');
+const rendered = bodyLines.map((line) => checkLine(line) ? 'true' : 'false').join('\n');
+fs.writeFileSync(`${dstDir}/${entryName.replace(/\.in$/, '.out')}`, rendered ? rendered + '\n' : '');
