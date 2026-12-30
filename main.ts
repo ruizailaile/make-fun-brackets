@@ -20,11 +20,9 @@ function balanced(line: string): boolean {
   return stack.length === 0;
 }
 
-let lines: string[] = [];
-if (text !== '') {
-  lines = text.split('\n');
-  if (lines[lines.length - 1] === '') lines.pop();
-}
+// Drop one trailing newline so a final empty segment is not a line,
+// while keeping any genuinely blank lines before it.
+const lines = text === '' ? [] : text.replace(/\n$/, '').split('\n');
 
 const answer = lines.map((line) => String(balanced(line))).join('\n');
 writeFileSync(
